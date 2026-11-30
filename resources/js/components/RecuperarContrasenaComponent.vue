@@ -20,7 +20,7 @@
         </button>
       </form>
       <a href="/login" class="recovery-back"><i class="mdi mdi-arrow-left" aria-hidden="true"></i> Volver a iniciar sesión</a>
-      <div class="login-account-note recovery-help"><i class="mdi mdi-lifebuoy" aria-hidden="true"></i><p>Si no tienes acceso a tu correo, comunícate con soporte al <strong>242234</strong>.</p></div>
+      <div class="login-account-note recovery-help"><i class="mdi mdi-lifebuoy" aria-hidden="true"></i><p>Si no tienes acceso a tu correo, comunícate con soporte al <strong>228224</strong>.</p></div>
     </div>
   </section>
 </template>
@@ -68,14 +68,14 @@ export default defineComponent({
                         }, 5000);
                         
                     } else if(response.data=='no encontrado'){
-                        this.errores.email_recuperacion = 'Usuario no encontrado, favor comunicarse al 242234';
+                        this.errores.email_recuperacion = 'Usuario no encontrado, favor comunicarse al 228224';
                     }else{
-                        this.errores.email_recuperacion = 'Usuario no encontrado, favor comunicarse al 242234';
+                        this.errores.email_recuperacion = 'Usuario no encontrado, favor comunicarse al 228224';
                     }
                 })
                 .catch(error => {
                     
-                    this.errores.email_recuperacion = 'Usuario no encontrado, favor comunicarse al 242234';
+                    this.errores.email_recuperacion = 'Usuario no encontrado, favor comunicarse al 228224';
                     this.estadoRegistro = false              
                 });    
             }else{

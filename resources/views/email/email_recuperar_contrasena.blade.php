@@ -79,7 +79,7 @@
                         <strong>Unidad Transformación Digital</strong><br>
                         Hospital San Juan de Dios| SSMOC<br>
                         Teléfono: 225742234<br>
-                        Red MINSAL: 242234<br>
+                        Red MINSAL: 228224<br>
                         www.hsjd.cl <br>
                     </strong>
                     <br><br>
