@@ -34,36 +34,36 @@
                                     </template>
                                 </div> -->
                                 <div v-if="mensaje=='registrado' || mensaje=='rut falso' || mensaje=='actualizar cuenta'" 
-                                    class="alert alert-danger alert-dismissible alert-label-icon label-arrow fade show d-flex align-items-center justify-content-between" 
+                                    class="alert account-notice" 
                                     role="alert">
 
-                                    <div class="d-flex align-items-center">
+                                    <div class="account-notice-message">
                                         <template v-if="mensaje=='registrado'">
-                                            <i class="mdi mdi-block-helper label-icon me-2"></i>
+                                            <i class="mdi mdi-block-helper" aria-hidden="true"></i>
                                             <span>
                                                 <strong>Usuario Registrado</strong> - El usuario ya se encuentra registrado
                                             </span>
                                         </template>
 
                                         <template v-if="mensaje=='rut falso'">
-                                            <i class="mdi mdi-block-helper label-icon me-2"></i>
+                                            <i class="mdi mdi-block-helper" aria-hidden="true"></i>
                                             <span>
                                                 <strong>Rut Inválido</strong> - ¡El RUN ingresado es incorrecto!
                                             </span>
                                         </template>
 
                                         <template v-if="mensaje=='actualizar cuenta'">
-                                            <i class="mdi mdi-account-edit label-icon me-2"></i>
+                                            <i class="mdi mdi-account-edit" aria-hidden="true"></i>
                                             <span>
                                                 <strong>Cuenta existente</strong> - El usuario ya posee una cuenta, puede actualizar sus datos.
                                             </span>
                                         </template>
                                     </div>
 
-                                    <div class="d-flex align-items-center gap-2">
+                                    <div class="account-notice-actions">
 
                                           <button
-                                            v-if="!estadoActualizacionLoder"
+                                            v-if="mensaje !== 'rut falso' && !estadoActualizacionLoder"
                                             type="button"
                                             class="btn btn-primary btn-sm"
                                             @click="actualizarCuenta()">
@@ -72,7 +72,7 @@
                                         </button>
 
                                         <button
-                                            v-else
+                                            v-else-if="mensaje !== 'rut falso'"
                                             type="button"
                                             class="btn btn-primary btn-sm"
                                             disabled>
@@ -81,9 +81,9 @@
                                         </button>
 
                                         <button type="button" 
-                                                class="btn-close"
-                                                data-bs-dismiss="alert"
-                                                aria-label="Close">
+                                                class="btn-close btn-close-white"
+                                                @click="mensaje = ''"
+                                                aria-label="Cerrar aviso">
                                         </button>
 
                                     </div>
@@ -737,6 +737,14 @@ export default {
 .btn-add-cuenta { margin-top: 2.5em; }
 .btn_eliminar_user { margin-top: 24px; }
 .hospital-account .alert { padding: 10px 14px; margin-bottom: 12px !important; }
+.hospital-account .account-notice { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; background: #a62f3c; border: 1px solid #922735; color: #fff; }
+.account-notice-message { display: flex; align-items: center; gap: 10px; flex: 1 1 280px; min-width: 0; color: #fff; font-size: 13px; line-height: 1.5; }
+.account-notice-message > i { flex-shrink: 0; color: #fff; font-size: 19px; }
+.account-notice-message strong { color: #fff; font-weight: 700; }
+.account-notice-actions { display: flex; align-items: center; gap: 12px; max-width: 100%; }
+.hospital-account .account-notice-actions .btn-primary { background: #fff; color: #852532; border-color: #fff; white-space: normal; font-size: 11px; padding: 6px 10px; }
+.hospital-account .account-notice-actions .btn-primary:hover { background: #f9e9ec; border-color: #f9e9ec; }
+.hospital-account .account-notice-actions .btn-close { position: static; flex-shrink: 0; padding: 6px; margin: 0; opacity: 1; }
 .hospital-account .header-card-cuenta i, .hospital-account .account-search i, .hospital-account .account-actions i { font-size: 14px; }
 .hospital-account :deep(.vs__open-indicator) { transform: scale(.8); }
 .hospital-account :deep(.vs__clear) { transform: scale(.8); }
