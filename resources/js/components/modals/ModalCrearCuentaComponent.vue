@@ -463,6 +463,7 @@ export default {
         this.fin_rotacion = ''
     },
     solicitarCuenta(){
+        if (this.estadoRegistro) return;
         if(this.validarErrores()){
             this.estadoRegistro = true
             var data = new FormData()
@@ -476,8 +477,24 @@ export default {
                 data.append('inicio_rotacion', this.inicio_rotacion) 
                 data.append('fin_rotacion', this.fin_rotacion) 
             }
-            axios.post('/api/solicitar-cuenta', data)
+            Promise.resolve().then(async () => {
+                if (!this.authenticated) {
+                    // A public form can outlive its anonymous Laravel session.
+                    const { data: session } = await axios.get('/session/csrf-token', {
+                        headers: { Accept: 'application/json' },
+                    });
+                    if (session.authenticated) {
+                        toastr.warning('Se inició sesión en otra pestaña. Recarga la página para actualizar el formulario.', 'Sesión actualizada', { escapeHtml: true });
+                        return null;
+                    }
+                    return axios.post('/api/solicitar-cuenta', data, {
+                        headers: { 'X-CSRF-TOKEN': session.token },
+                    });
+                }
+                return axios.post('/api/solicitar-cuenta', data);
+            })
             .then(response => {
+                if (!response) return;
                 if(response.data=='El correo ha sido enviado'){
                     this.estadoSolicitud = true
                     this.borrarForm()

@@ -16,7 +16,6 @@ export function installClinicalSessionBridge(lifetime) {
 
     const windows = new Set();
     const endpoint = document.querySelector('meta[name="session-heartbeat-url"]').content;
-    const token = document.querySelector('meta[name="csrf-token"]').content;
     const interval = Math.min(30000, lifetime * 1000 / 4);
     let pending = false;
     let lastAttempt = -Infinity;
@@ -43,7 +42,7 @@ export function installClinicalSessionBridge(lifetime) {
         try {
             await axios.post(endpoint, {}, {
                 timeout: 10000,
-                headers: { 'X-CSRF-TOKEN': token, Accept: 'application/json' },
+                headers: { Accept: 'application/json' },
             });
         } catch {
             // Never renew the local countdown on failure. Session handling owns 401/419.

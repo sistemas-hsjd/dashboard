@@ -44,7 +44,6 @@ if (lifetime > 0) {
     let expired = false;
     const stopClinicalBridge = installClinicalSessionBridge(lifetime);
     const heartbeatUrl = document.querySelector('meta[name="session-heartbeat-url"]').content;
-    const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
     const activityInterval = Math.min(15000, lifetime * 1000 / 4);
     const activityEvents = ['click', 'pointermove', 'pointerdown', 'keydown', 'input', 'scroll', 'wheel'];
     let activityPending = false;
@@ -60,7 +59,7 @@ if (lifetime > 0) {
         try {
             await axios.post(heartbeatUrl, {}, {
                 timeout: 10000,
-                headers: { 'X-CSRF-TOKEN': csrfToken, Accept: 'application/json' },
+                headers: { Accept: 'application/json' },
             });
             // The response interceptor updates the countdown only after server confirmation.
         } catch {

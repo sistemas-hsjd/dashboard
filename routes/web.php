@@ -13,6 +13,14 @@ use Illuminate\Support\Facades\Auth;
 |--------------------------------------------------------------------------
 */
 
+// Refresh the anonymous form session without discarding entered data.
+Route::get('/session/csrf-token', function (\Illuminate\Http\Request $request) {
+    return response()->json([
+        'token' => $request->session()->token(),
+        'authenticated' => Auth::check(),
+    ])->header('Cache-Control', 'no-store, private');
+})->name('session.csrf-token');
+
 Route::middleware(['guest'])->group(function () {
     Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
     Route::post('/iniciar-sesion', [AuthController::class, 'login'])->name('iniciarSesion');
