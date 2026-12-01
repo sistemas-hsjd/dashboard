@@ -1,16 +1,28 @@
 <template>
      <!-- sample modal content -->
-    <div id="modalCrearCuenta" class="modal fade" tabindex="-1" aria-labelledby="modalCrearCuentaLabel" aria-hidden="true">
+    <div id="modalCrearCuenta" class="modal fade hospital-account" tabindex="-1" aria-labelledby="modalCrearCuentaLabel" aria-hidden="true">
         <div class="modal-dialog modal-fullscreen">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="modalCrearCuentaLabel">Solicitar Cuenta Hospital San Juan de Dios</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" @click="changeEstado(), borrarForm()"></button>
+                    <div class="account-brand">
+                        <img :src="'/assets/images/small/logo.jpg'" alt="Hospital San Juan de Dios" class="account-logo" width="60" height="60">
+                        <div>
+                            <p class="account-institution">Hospital San Juan de Dios</p>
+                            <h1 class="modal-title" id="modalCrearCuentaLabel">Solicitud de cuenta y accesos</h1>
+                            <p class="account-department">Unidad de Transformación Digital</p>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar solicitud" @click="changeEstado(), borrarForm()"></button>
                 </div>
                 <div class="modal-body">
                     <div class="container">
                         <div class="row d-flex justify-content-center">
                             <div class="col-md-10">
+                                <div class="account-intro">
+                                    <span class="account-eyebrow">Portal de funcionarios</span>
+                                    <h2>Acceso a los sistemas del hospital</h2>
+                                    <p>Busca al funcionario por su RUN, verifica sus datos y selecciona los accesos que necesita para sus funciones.</p>
+                                </div>
                                 <!-- <div v-if="mensaje=='registrado' || mensaje=='rut falso'" class="alert alert-danger alert-dismissible alert-label-icon label-arrow fade show" role="alert">
                                     <template v-if="mensaje=='registrado'">
                                         <i class="mdi mdi-block-helper label-icon"></i><strong>Usuario Registrado</strong> -  El usuario ya se encuentra registrado
@@ -101,12 +113,14 @@
                               
                                 <div class="card">
                                     <div class="card-body">
-                                        <div class="row d-flex justify-content-center">
-                                            <div class="col-md-3 mb-2">
+                                        <div class="row account-search">
+                                            <div class="col-lg-6 mb-2">
+                                                <label for="run" class="form-label">Buscar funcionario por RUN</label>
                                                 <div class="d-flex">
-                                                    <input v-model="run" class="form-control" type="text" id="run" placeholder="11111111-1" @input="validarRutEnTiempoReal($event)">
-                                                    <button class="btn btn-primary ms-1" type="button" @click="getPersona()"><i class="bx bx-search-alt align-middle"></i></button>
+                                                    <input v-model="run" class="form-control" type="text" id="run" placeholder="Ej. 12345678-9" @input="validarRutEnTiempoReal($event)" @keydown.enter.prevent="getPersona()" aria-describedby="account-run-help">
+                                                    <button class="btn btn-primary ms-2" type="button" @click="getPersona()"><i class="bx bx-search-alt align-middle me-1" aria-hidden="true"></i> Buscar</button>
                                                 </div>
+                                                <p id="account-run-help" class="account-help">Ingresa el RUN sin puntos y con dígito verificador.</p>
                                                  <span v-if="errors[`run`]" class="mensaje-error">
                                                     El RUN es obligatorio.
                                                  </span>
@@ -118,7 +132,7 @@
                                                     <div class="mb-3">
                                                         <div class="card border border-primary">
                                                             <div class="card-header bg-transparent border-primary header-card-cuenta d-flex justify-content-between">
-                                                                <h5 class="my-0 text-primary"><i class="mdi mdi-bullseye-arrow me-3"></i>Datos Generales</h5>
+                                                                <div><h3 class="my-0 text-primary"><i class="mdi mdi-account-outline me-2" aria-hidden="true"></i>Datos del funcionario</h3><p class="account-section-help">Verifica la identidad y completa los datos de contacto.</p></div>
                                                                 <!-- <a v-if="btnAddDel" class="btn btn-outline-secondary btn-sm" title="Añadir Fila" @click="addUser()"><i class="fas fa-plus" title="Agregar"></i></a> -->
                                                             </div>
                                                             <div class="card-body">
@@ -167,7 +181,7 @@
                                                     <div class="mb-3">
                                                         <div class="card border border-primary">
                                                             <div class="card-header bg-transparent border-primary header-card-cuenta">
-                                                                <h5 class="my-0 text-primary"><i class="mdi mdi-bullseye-arrow me-3"></i>Datos cuenta San Juan de Dios</h5>
+                                                                <div><h3 class="my-0 text-primary"><i class="mdi mdi-shield-account-outline me-2" aria-hidden="true"></i>Unidad y accesos solicitados</h3><p class="account-section-help">Indica el servicio, el estamento y los sistemas requeridos.</p></div>
                                                             </div>
                                                             <div class="card-body">
                                                                 <div class="row mb-3">
@@ -237,12 +251,13 @@
                                                 </div>
                                             </div>
                                             <!-- end row -->
-                                        <a v-if="!estadoRegistro" class="btn btn-primary" @click="solicitarCuenta()">Solicitar Cuenta</a>
-
-                                         <button v-if="estadoRegistro" type="button" class="btn btn-primary waves-effect">
-                                            <i class="bx bx-hourglass bx-spin font-size-16 align-middle me-2"></i> 
-                                            Enviando...
-                                        </button>
+                                        <div class="account-actions">
+                                            <p><i class="mdi mdi-lock-outline me-1" aria-hidden="true"></i>La solicitud será revisada según el servicio y los accesos seleccionados.</p>
+                                            <button type="button" class="btn btn-primary account-submit" :disabled="estadoRegistro" :aria-busy="estadoRegistro" @click="solicitarCuenta()">
+                                                <i v-if="estadoRegistro" class="bx bx-hourglass bx-spin me-2" aria-hidden="true"></i>
+                                                {{ estadoRegistro ? 'Enviando solicitud…' : 'Enviar solicitud de cuenta' }}
+                                            </button>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -267,6 +282,8 @@ import "vue-select/dist/vue-select.css";
 import flatpickr from "flatpickr";
 import "flatpickr/dist/flatpickr.min.css";
 import { Spanish } from "flatpickr/dist/l10n/es.js";
+import toastr from 'toastr';
+import 'toastr/build/toastr.min.css';
 export default {
     components:{
         flatpickr,
@@ -436,6 +453,7 @@ export default {
             run: item.run || '',
             fc_nacimiento: item.fc_nacimiento || '',
             nombre_completo: item.nombre_completo || '', 
+            email: item.email || '',
             telefono: item.telefono || ''
         }));
     },
@@ -458,16 +476,34 @@ export default {
                 data.append('inicio_rotacion', this.inicio_rotacion) 
                 data.append('fin_rotacion', this.fin_rotacion) 
             }
-            axios.post('api/solicitar-cuenta', data)
+            axios.post('/api/solicitar-cuenta', data)
             .then(response => {
-                this.estadoRegistro = false
                 if(response.data=='El correo ha sido enviado'){
                     this.estadoSolicitud = true
                     this.borrarForm()
+                    toastr.success('La solicitud de cuenta fue enviada correctamente.', 'Solicitud enviada', { escapeHtml: true });
+                } else {
+                    toastr.error('No se pudo confirmar el envío de la solicitud.', 'Solicitud de cuenta', { escapeHtml: true });
                 }
             })
             .catch(error => {
-                console.error('Error: ', error);
+                if (error.response?.status === 419) {
+                    toastr.warning('La sesión del formulario ha expirado. Recarga la página antes de volver a solicitar la cuenta.', 'Sesión expirada', { escapeHtml: true, timeOut: 10000 });
+                } else {
+                    const erroresValidacion = error.response?.status === 422
+                        ? Object.values(error.response.data.errors || {}).flat()
+                        : [];
+                    const mensaje = error.response?.status === 422 || error.response?.status === 502
+                        ? erroresValidacion.join(' ') || error.response.data.message || 'No se pudo completar la solicitud.'
+                        : 'No se pudo completar la solicitud. Intenta nuevamente.';
+                    toastr.error(mensaje, 'Solicitud de cuenta', { escapeHtml: true, timeOut: 10000 });
+                    if (!error.response || error.response.status >= 500) {
+                        console.error('Error al solicitar cuenta:', error);
+                    }
+                }
+            })
+            .finally(() => {
+                this.estadoRegistro = false
             });
         }
     },
@@ -635,13 +671,72 @@ export default {
 };
 </script>
 <style scoped>
-.header-card-cuenta{
-    padding: .2em;
-}
-.btn-add-cuenta{
-    margin-top: 2.5em;
-}
-.btn_eliminar_user{
-    margin-top: 27px;
+.hospital-account { --account-blue: #16566c; --account-teal: #11758a; --account-ink: #203746; --account-muted: #596e7b; }
+.hospital-account .modal-content { background: #f2f5f8; color: var(--account-ink); font-family: Arial, Helvetica, sans-serif; }
+.hospital-account .modal-header { padding: 12px 5%; background: #fff; border-bottom: 3px solid var(--account-teal); gap: 12px; }
+.account-brand { display: flex; align-items: center; gap: 10px; }
+.account-logo { width: 42px; height: 42px; object-fit: contain; flex-shrink: 0; background: #fff; }
+.account-institution { margin: 0 0 3px; color: var(--account-blue); font-size: 12px; font-weight: 700; }
+.hospital-account .modal-title { color: var(--account-ink); font-size: clamp(16px, 1.6vw, 19px); font-weight: 700; line-height: 1.25; }
+.account-department { margin: 3px 0 0; color: var(--account-muted); font-size: 11px; }
+.hospital-account .modal-body { padding: 16px 12px 24px; scrollbar-gutter: stable; }
+.hospital-account .container { max-width: 1400px; }
+.account-intro { margin-bottom: 14px; }
+.account-eyebrow { color: var(--account-teal); text-transform: uppercase; letter-spacing: .1em; font-size: 11px; font-weight: 700; }
+.account-intro h2 { margin: 5px 0; font-size: 18px; font-weight: 700; color: var(--account-ink); }
+.account-intro p { margin: 0; max-width: 740px; font-size: 12px; color: var(--account-muted); line-height: 1.5; }
+.hospital-account .card { border: 1px solid #dbe4eb; border-radius: 8px; box-shadow: none; overflow: visible; }
+.hospital-account .card > .card-body { padding: 16px; }
+.hospital-account .card .card { border-color: #dbe4eb !important; margin-bottom: 0; }
+.hospital-account .header-card-cuenta { padding: 11px 14px; background: #f8fafc !important; border-color: #e3eaf0 !important; border-radius: 8px 12px 0 0; }
+.header-card-cuenta h3 { font-size: 14px; font-weight: 700; color: var(--account-blue) !important; }
+.account-section-help { margin: 4px 0 0; color: var(--account-muted); font-size: 12px; }
+.account-search { margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid #e3eaf0; }
+.account-help { margin: 5px 0 0; font-size: 11px; color: var(--account-muted); }
+.hospital-account .form-label { font-size: 12px; font-weight: 600; color: var(--account-ink); margin-bottom: 5px; }
+.hospital-account .form-control { height: 28px; min-height: 28px; border: 1px solid #cbd7e0; border-radius: 4px; font-size: 12px; line-height: 18px; padding: 4px 7px; color: var(--account-ink); }
+.hospital-account .form-control[readonly] { background: #f1f5f8; color: #526675; }
+.hospital-account .form-control:focus { border-color: var(--account-teal); box-shadow: 0 0 0 3px #11758a20; }
+.hospital-account :deep(.vs__dropdown-toggle) { min-height: 28px; border-color: #cbd7e0; border-radius: 4px; background: #fff; padding: 0 4px; }
+.hospital-account :deep(.vs--single .vs__dropdown-toggle) { height: 28px; }
+.hospital-account :deep(.vs__search), .hospital-account :deep(.vs__search:focus), .hospital-account :deep(.vs__selected) { font-size: 12px; line-height: 20px; margin-top: 2px; margin-bottom: 2px; }
+.hospital-account :deep(.vs__search), .hospital-account :deep(.vs__search:focus) { padding: 0 3px; }
+.hospital-account :deep(.vs__selected) { padding: 0 4px; }
+.hospital-account :deep(.vs__actions) { padding: 2px 3px; }
+.hospital-account .account-search .btn { min-height: 28px; padding: 3px 10px; line-height: 20px; }
+.hospital-account :deep(.vs__dropdown-menu) { position: absolute; max-height: 200px; min-width: 0; font-size: 12px; border-color: #cbd7e0; box-shadow: 0 8px 20px #20374615; }
+.hospital-account :deep(.vs__dropdown-option) { white-space: normal; overflow-wrap: anywhere; }
+.hospital-account :deep(.vs__dropdown-option--highlight) { background: var(--account-blue); }
+.hospital-account :deep(.vs__selected) { background: #eaf3f6; color: var(--account-blue); border-color: #d4e6ec; }
+.hospital-account .btn-primary { background: var(--account-blue); border-color: var(--account-blue); border-radius: 7px; font-size: 12px; font-weight: 600; padding: 7px 12px; white-space: nowrap; }
+.hospital-account .btn-primary:hover { background: #103f51; border-color: #103f51; }
+.hospital-account .btn:focus-visible { outline: 3px solid #43a9bf; outline-offset: 3px; }
+.hospital-account .btn-primary:disabled { opacity: .65; }
+.hospital-account .alert { border-radius: 8px; font-size: 12px; line-height: 1.5; }
+.hospital-account .mensaje-error { display: block; margin-top: 4px; color: #a82e3b; font-size: 11px; }
+.account-actions { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-top: 14px; border-top: 1px solid #e3eaf0; }
+.account-actions p { margin: 0; max-width: 430px; color: var(--account-muted); font-size: 11px; line-height: 1.5; }
+.account-submit { min-height: 36px; }
+.btn-add-cuenta { margin-top: 2.5em; }
+.btn_eliminar_user { margin-top: 24px; }
+.hospital-account .alert { padding: 10px 14px; margin-bottom: 12px !important; }
+.hospital-account .header-card-cuenta i, .hospital-account .account-search i, .hospital-account .account-actions i { font-size: 14px; }
+.hospital-account :deep(.vs__open-indicator) { transform: scale(.8); }
+.hospital-account :deep(.vs__clear) { transform: scale(.8); }
+.hospital-account .mb-3 { margin-bottom: 12px !important; }
+@media (max-width: 767px) {
+    .hospital-account .modal-header { padding: 12px 14px; }
+    .account-brand { gap: 12px; }
+    .account-logo { width: 36px; height: 36px; }
+    .account-institution { font-size: 12px; }
+    .account-department { font-size: 12px; }
+    .hospital-account .modal-body { padding: 14px 0; }
+    .account-intro h2 { font-size: 17px; }
+    .hospital-account .card > .card-body { padding: 12px; }
+    .hospital-account .header-card-cuenta { padding: 10px 12px; }
+    .hospital-account .card .row > [class*="col-md"] { margin-bottom: 10px; }
+    .account-actions { align-items: stretch; flex-direction: column; gap: 12px; }
+    .account-submit { width: 100%; }
+    .btn_eliminar_user { margin-top: 0; }
 }
 </style>

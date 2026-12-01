@@ -132,10 +132,14 @@ class DashboardController extends Controller
     public function solicitarCuentas(Request $request){
         
         $data = json_decode($request->input('cuentas'), true);
+        validator(['cuentas' => $data], [
+            'cuentas' => 'required|array|min:1',
+            'cuentas.*.nombre_completo' => 'required|string',
+        ])->validate();
+        $data = array_map(fn ($cuenta) => array_merge(['email' => '', 'telefono' => ''], $cuenta), $data);
         // $platsistemasaformasApoyo = GenPlataformaApoyo::with('sistema')->get();
         $sistemasIds = json_decode($request->input('sistemas'), true);
         $servicio = GenServicio::with('jefaturas.usuario', 'jefaturas.estamento')->find($request->servicio);
-        
         
         $estamentoFuncionario = Estamento::find($request->estamento);
         $medico = [1, 6, 32, 36, 39, 40, 45, 12];
@@ -183,8 +187,8 @@ class DashboardController extends Controller
 
         $jefes = [];
         foreach ($servicio->jefaturas as $key => $value) {
-            $estamentoDescripcion = $value->estamento->tx_descripcion;
-            $email = $value->usuario->email_recuperacion;
+            $estamentoDescripcion = mb_strtoupper($value->estamento?->tx_descripcion ?? '', 'UTF-8');
+            $estamentoDescripcion = strtr($estamentoDescripcion, ['Á' => 'A', 'É' => 'E', 'Í' => 'I', 'Ó' => 'O', 'Ú' => 'U']);
             
             if (str_contains($estamentoDescripcion, strtoupper($tipo))) {
                 $jefes[] = $value;
@@ -195,29 +199,46 @@ class DashboardController extends Controller
 
         $email1 = null;
         $email2 = null;
-        if(Auth::user()){
-            $user = Auth::user(); 
-            if ($user->jefatura()->exists()) {
+        $nombreJefatura = null;
+        $nombreSubrogante = null;
+        $user = Auth::user();
+        $requiereVisacion = !($user && $user->jefatura()->exists());
+        if (!$requiereVisacion) {
                 $email1 = config('app.EMAIL_CREAR_CUENTA');
                 $mensaje = 'Estimado Paolo, Se ha enviado una notificación para la creación de las siguientes cuentas San Juan autorizado por: ' . Auth::user()->nombre;
-            }
         }else{
+            if (!$jefes && $servicio->jefaturas->count() === 1) {
+                $jefes = [$servicio->jefaturas->first()];
+            }
             foreach ($jefes as $jefatura) {
-                $email = $jefatura['usuario']['email_recuperacion'] ?? null;
-
-                if ($jefatura['tipo_jefatura_id'] == 1 && $email) {
-                    $email1 = $email;
+                $email = trim($jefatura->usuario?->email_recuperacion ?? '');
+                if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                    continue;
                 }
 
-                if ($jefatura['tipo_jefatura_id'] == 2 && $email) {
+                if ($jefatura->tipo_jefatura_id == 1) {
+                    $email1 = $email;
+                    $nombreJefatura = trim($jefatura->usuario?->nombre ?? '') ?: null;
+                }
+
+                if ($jefatura->tipo_jefatura_id == 2) {
                     $email2 = $email;
+                    $nombreSubrogante = trim($jefatura->usuario?->nombre ?? '') ?: null;
                 }
             }
          
-            $mensaje = 'Estimado(a), Se ha enviado una notificación para su autorización de cuenta San Juan, para el siguiente funcionario(a), la cual debe ser respondida al siguiente correo elctronico: ' . config('app.EMAIL_CREAR_CUENTA') . ' : ' . $data[0]['nombre'] . ' ' . $data[0]['apellido'] . ' del servicio de ' . $servicio->tx_descripcion;
+            $mensaje = 'Estimado(a), Se ha enviado una notificación para su autorización de cuenta San Juan, para el siguiente funcionario(a), la cual debe ser respondida al siguiente correo elctronico: ' . config('app.EMAIL_CREAR_CUENTA') . ' : ' . $data[0]['nombre_completo'] . ' del servicio de ' . $servicio->tx_descripcion;
         }
 
-        // $email1 = 'nelson.serrano@redsalud.gob.cl';
+        if (!$email1 && $email2) {
+            $email1 = $email2;
+            $email2 = null;
+            $nombreJefatura = $nombreSubrogante;
+            $nombreSubrogante = null;
+        }
+        if (!filter_var($email1, FILTER_VALIDATE_EMAIL)) {
+            return response()->json(['message' => 'No hay un correo válido configurado para la jefatura correspondiente. Contacta a soporte.'], 422);
+        }
 
         foreach ($data as $key => $value) {
             $data[$key]['nombre_unidad'] = $servicio->tx_descripcion;
@@ -233,13 +254,26 @@ class DashboardController extends Controller
         // return $email1;
 
         $template_path = 'email.email_template';
-        Mail::send(['html'=> $template_path ],['data' => $data, 'mensaje' => $mensaje], function($message) use($email1, $email2){
+        Mail::send(['html'=> $template_path ],[
+            'data' => $data, 'mensaje' => $mensaje,
+            'requiereVisacion' => $requiereVisacion,
+            'autorizadoPor' => $requiereVisacion ? null : $user->nombre,
+            'nombreJefatura' => $nombreJefatura,
+            'nombreSubrogante' => $nombreSubrogante,
+        ], function($message) use($email1, $email2, $requiereVisacion, $nombreJefatura, $nombreSubrogante){
+            $message->subject($requiereVisacion
+                ? 'Visación requerida | Solicitud de cuenta San Juan de Dios'
+                : 'Solicitud autorizada | Cuenta San Juan de Dios');
+            $correoCuentas = config('app.EMAIL_CREAR_CUENTA');
+            if (filter_var($correoCuentas, FILTER_VALIDATE_EMAIL)) {
+                $message->replyTo($correoCuentas, 'Gestión de cuentas San Juan de Dios');
+            }
             if (!empty($email1) && filter_var($email1, FILTER_VALIDATE_EMAIL)) {
-                $message->to($email1, 'User')->subject('Notificación de creacíon San Juan');
+                $message->to($email1, $nombreJefatura ?? 'Gestión de cuentas');
             }
             
             if (!empty($email2) && filter_var($email2, FILTER_VALIDATE_EMAIL)) {
-                $message->cc($email2);
+                $message->cc($email2, $nombreSubrogante);
             }
             $message->cc('paolo.vilches@redsalud.gob.cl');
             //$message->from('sistemas.ssmoc@appminsal.cl','Cuenta San Juan');

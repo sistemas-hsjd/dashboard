@@ -9,10 +9,8 @@ window.axios = axios;
 import $ from 'jquery';
 window.jQuery = window.$ = $;
 window.axios.defaults.headers.common['X-Requested-With'] = 'XMLHttpRequest';
-const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
-if (csrfToken) {
-    window.axios.defaults.headers.common['X-CSRF-TOKEN'] = csrfToken;
-}
+// Axios sends X-XSRF-TOKEN from the cookie on each same-origin request.
+// A default X-CSRF-TOKEN from the page would override that refreshed token.
 
 /**
  * Echo exposes an expressive API for subscribing to channels and listening
