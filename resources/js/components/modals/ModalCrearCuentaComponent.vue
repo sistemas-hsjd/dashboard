@@ -1,6 +1,6 @@
 <template>
      <!-- sample modal content -->
-    <div id="modalCrearCuenta" class="modal fade hospital-account" tabindex="-1" aria-labelledby="modalCrearCuentaLabel" aria-hidden="true">
+    <div id="modalCrearCuenta" ref="modalCrearCuenta" class="modal fade hospital-account" tabindex="-1" aria-labelledby="modalCrearCuentaLabel" aria-hidden="true">
         <div class="modal-dialog modal-fullscreen">
             <div class="modal-content">
                 <div class="modal-header">
@@ -12,7 +12,7 @@
                             <p class="account-department">Unidad de Transformación Digital</p>
                         </div>
                     </div>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar solicitud" @click="changeEstado(), borrarForm()"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar solicitud"></button>
                 </div>
                 <div class="modal-body">
                     <div class="container">
@@ -542,6 +542,8 @@ export default {
         }
     },
     borrarForm(){
+        this.errors = {}
+        this.run = ''
         this.usuarios = [
             {
                 run: '',
@@ -563,6 +565,10 @@ export default {
     },
     changeEstado(){
         this.estadoSolicitud = false
+    },
+    reiniciarModal(){
+        this.changeEstado()
+        this.borrarForm()
     },
     validarErrores(){
         let validate = true
@@ -682,8 +688,12 @@ export default {
     }
   },
   mounted() {
+    this.$refs.modalCrearCuenta.addEventListener('hidden.bs.modal', this.reiniciarModal)
     this.getInfo()
     this.getAuthUser()
+  },
+  beforeUnmount() {
+    this.$refs.modalCrearCuenta.removeEventListener('hidden.bs.modal', this.reiniciarModal)
   }
 };
 </script>
