@@ -63,5 +63,9 @@ class UserPortal extends Authenticatable
     public function tutor(){
         return $this->hasOne(UserPortal::class, 'id', 'id_tutor');
     }
+
+    public function creator(){
+        return $this->belongsTo(self::class, 'created_by')->withTrashed();
+    }
 }
 

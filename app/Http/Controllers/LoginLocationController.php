@@ -54,6 +54,14 @@ class LoginLocationController extends Controller
         $query->orderBy($column, $input['order'][0]['dir'] ?? 'desc');
         if ($column !== 'id') $query->orderByDesc('id');
         $rows = $query->skip($input['start'] ?? 0)->take($input['length'] ?? 25)->get();
+        $usuariosDisponibles = true;
+        try {
+            $rows->load(['user' => fn ($query) => $query->withTrashed()
+                ->select(['id', 'created_at', 'created_by'])->with('creator:id,nombre')]);
+        } catch (\Throwable $exception) {
+            report($exception);
+            $usuariosDisponibles = false;
+        }
         $estamentosDisponibles = true;
         try {
             $rows->load('siveaUser.estamento');
@@ -61,12 +69,18 @@ class LoginLocationController extends Controller
             report($exception);
             $estamentosDisponibles = false;
         }
-        $rows = $rows->map(function ($row) use ($estamentosDisponibles) {
+        $rows = $rows->map(function ($row) use ($estamentosDisponibles, $usuariosDisponibles) {
             $data = $row->attributesToArray();
             $data['estamento'] = $estamentosDisponibles
                 ? ($row->siveaUser?->estamento?->tx_descripcion ?? 'Sin estamento')
                 : 'No disponible';
             $data['logged_in_at'] = $row->logged_in_at?->timezone('America/Santiago')->format('d-m-Y H:i:s');
+            $data['user_created_at'] = $usuariosDisponibles
+                ? ($row->user?->created_at?->timezone('America/Santiago')->format('d-m-Y H:i:s') ?? 'Sin registro')
+                : 'No disponible';
+            $data['user_created_by'] = $usuariosDisponibles
+                ? ($row->user?->creator?->nombre ?? ($row->user?->created_by ? 'Usuario ID '.$row->user->created_by : 'Sin registro'))
+                : 'No disponible';
             return $data;
         });
         return response()->json(['draw' => (int) ($input['draw'] ?? 0), 'recordsTotal' => $total, 'recordsFiltered' => $filtered, 'latest_id' => $latestId, 'data' => $rows]);

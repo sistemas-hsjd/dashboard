@@ -7,7 +7,7 @@
       <label>Estado de ubicación<select v-model="status" class="form-select form-select-sm" @change="reload"><option value="">Todos</option><option v-for="(label, key) in statuses" :key="key" :value="key">{{ label }}</option></select></label>
     </div>
     <p v-if="error" class="alert alert-danger" role="alert">{{ error }}</p>
-    <div class="table-responsive"><table ref="table" class="display audit-table" style="width:100%"><thead><tr><th>ID</th><th>Fecha</th><th>Nombre completo</th><th>RUN</th><th>Unidades</th><th>Estamento</th><th>IP</th><th>Estado</th><th>Sistema operativo</th></tr></thead></table></div>
+    <div class="table-responsive"><table ref="table" class="display audit-table" style="width:100%"><thead><tr><th>ID</th><th>Fecha</th><th>Nombre completo</th><th>RUN</th><th>Unidades</th><th>Estamento</th><th>IP</th><th>Estado</th><th>Sistema operativo</th><th>Creación del usuario</th><th>Creado por</th></tr></thead></table></div>
   </section>
   <ModalDesarrolloComponent />
   <ModalNewSoporteComponent />
@@ -70,7 +70,9 @@ export default {
         {data: 'unidades', orderable: false, render: value => text.display(value === null ? 'Pendiente' : (value || []).map(unit => unit.nombre).join(', ') || 'Sin unidades')},
         {data: 'estamento', orderable: false, searchable: false, defaultContent: 'Sin estamento', render: text},
         {data: 'ip_address', render: text}, {data: 'location_status', render: value => text.display(statuses[value] || value)},
-        {data: 'operating_system', defaultContent: 'Sin registro', render: text}
+        {data: 'operating_system', defaultContent: 'Sin registro', render: text},
+        {data: 'user_created_at', orderable: false, searchable: false, defaultContent: 'Sin registro', render: text},
+        {data: 'user_created_by', orderable: false, searchable: false, defaultContent: 'Sin registro', render: text}
       ],
       language: {search: 'Buscar:', lengthMenu: 'Mostrar _MENU_ registros', info: '_START_ a _END_ de _TOTAL_ registros', infoEmpty: 'Sin registros', infoFiltered: '(de _MAX_ registros)', emptyTable: 'No hay accesos registrados', zeroRecords: 'No se encontraron resultados', processing: 'Cargando...', paginate: {first: 'Primero', last: 'Último', next: 'Siguiente', previous: 'Anterior'}}
     });
