@@ -100,7 +100,7 @@ export default {
   },
   methods: {
     getTecnicos() {
-      axios.post("api/get-funcionarios")
+      axios.post("/api/get-funcionarios")
         .then((response) => {
           this.tecnicos = response.data.tecnicos;
         })

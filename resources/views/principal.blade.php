@@ -51,6 +51,7 @@
     </div>
     <!-- END layout-wrapper -->
     <!-- Right Sidebar -->
+    <div id="portal-support-modals"></div>
     @include('layouts.sidebar') 
     <!-- /Right-bar -->
     <!-- JAVASCRIPT -->

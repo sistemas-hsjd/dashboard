@@ -5,6 +5,8 @@ import { createRouter, createWebHistory, RouterView } from 'vue-router';
 import Routes from './routes.js';
 import ModalEstadosEnlacesComponent from './components/modals/ModalEstadosEnlacesComponent.vue';
 import SearchableFormSelect from './components/SearchableFormSelect.vue';
+import ModalDesarrolloComponent from './components/modals/ModalDesarrolloComponent.vue';
+import ModalNewSoporteComponent from './components/modals/modalNewSoporteComponent.vue';
 import toastr from 'toastr';
 import 'toastr/build/toastr.min.css';
 
@@ -14,7 +16,13 @@ const router = createRouter({
     history: createWebHistory(),
 });
 app.use(router);
-app.mount('#app');
+if (document.getElementById('app')) {
+    app.mount('#app');
+} else if (document.getElementById('portal-support-modals')) {
+    createApp({
+        render: () => h('div', [h(ModalDesarrolloComponent), h(ModalNewSoporteComponent)]),
+    }).mount('#portal-support-modals');
+}
 
 const jefaturaSuccess = document.querySelector('[data-jefatura-success]');
 if (jefaturaSuccess) {
