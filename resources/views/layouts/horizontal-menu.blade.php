@@ -107,6 +107,7 @@
                                 </button>
                                 <div class="dropdown-menu" aria-labelledby="topnav-admin">
                                     <a class="dropdown-item" href="{{ route('portalUsers.index') }}"><i class="mdi mdi-account-group-outline" aria-hidden="true"></i> Usuarios</a>
+                                    <a class="dropdown-item" href="{{ route('jefaturas.index') }}"><i class="mdi mdi-account-tie-outline" aria-hidden="true"></i> Jefaturas de unidad</a>
                                     <a class="dropdown-item" href="{{ route('loginLocations.index') }}"><i class="mdi mdi-map-marker-outline" aria-hidden="true"></i> Registro de accesos</a>
                                     <button type="button" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalEditEnlaces">Enlaces</button>
                                 </div>

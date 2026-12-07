@@ -33,6 +33,7 @@ Route::middleware(['guest'])->group(function () {
 });
 
 Route::middleware(['auth'])->group(function () {
+    Route::resource('jefaturas', \App\Http\Controllers\JefaturaController::class)->only(['index', 'store', 'update', 'destroy']);
     Route::get('/usuarios', [\App\Http\Controllers\PortalUserController::class, 'index'])->name('portalUsers.index');
     Route::post('/session/heartbeat', function (\Illuminate\Http\Request $request) {
         $request->session()->put('portal_last_activity_at', time());

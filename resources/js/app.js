@@ -4,6 +4,9 @@ import { createApp, h } from 'vue';
 import { createRouter, createWebHistory, RouterView } from 'vue-router';
 import Routes from './routes.js';
 import ModalEstadosEnlacesComponent from './components/modals/ModalEstadosEnlacesComponent.vue';
+import SearchableFormSelect from './components/SearchableFormSelect.vue';
+import toastr from 'toastr';
+import 'toastr/build/toastr.min.css';
 
 const app = createApp({render: () => h(RouterView)});
 const router = createRouter({
@@ -13,6 +16,34 @@ const router = createRouter({
 app.use(router);
 app.mount('#app');
 
+const jefaturaSuccess = document.querySelector('[data-jefatura-success]');
+if (jefaturaSuccess) {
+    toastr.success(jefaturaSuccess.dataset.jefaturaSuccess, '', {
+        escapeHtml: true,
+        closeButton: true,
+        progressBar: true,
+        timeOut: 5000,
+        positionClass: 'toast-top-right',
+    });
+    jefaturaSuccess.remove();
+}
+
 if (document.getElementById('portal-admin-modals')) {
     createApp(ModalEstadosEnlacesComponent).mount('#portal-admin-modals');
 }
+
+document.querySelectorAll('[data-searchable-select]').forEach((select) => {
+    const props = {
+        options: Array.from(select.options)
+            .filter(option => option.value !== '')
+            .map(option => ({ value: option.value, label: option.textContent.trim() })),
+        initialValue: select.value,
+        inputId: select.id,
+        name: select.name,
+        placeholder: select.querySelector('option[value=""]')?.textContent || 'Seleccione...',
+        required: select.required,
+    };
+    const container = document.createElement('div');
+    select.replaceWith(container);
+    createApp(SearchableFormSelect, props).mount(container);
+});
