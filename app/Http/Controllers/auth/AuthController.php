@@ -44,6 +44,7 @@ class AuthController extends Controller
 
         if (Auth::guard('generales')->attempt(['rut' => $request->rut, 'password' => $request->password])) {
             $user = Auth::guard('generales')->user();
+            $loggedInAt = now();
             $hasLocation = ($location['location_status'] ?? '') === 'success';
 
             $userDetails = app(LoginLocationUserDetails::class)->forUserId((int) $user->getAuthIdentifier());
@@ -62,7 +63,7 @@ class AuthController extends Controller
                 'longitude' => $hasLocation ? $location['longitude'] : null,
                 'accuracy_meters' => $hasLocation ? $location['accuracy_meters'] : null,
                 'location_status' => $location['location_status'] ?? 'unavailable',
-                'logged_in_at' => now(),
+                'logged_in_at' => $loggedInAt,
             ]));
 
             try {
@@ -87,6 +88,7 @@ class AuthController extends Controller
             session()->flash('role_id', $user->role_id);
 
             $user->token = $plainTextToken; // Esto puede no ser seguro: evita guardar token plano en BD si no es necesario
+            $user->ultimo_acceso = $loggedInAt;
             $user->save();
 
             if($user->update_password==0){

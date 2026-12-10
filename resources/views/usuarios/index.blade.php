@@ -29,7 +29,7 @@
                             <td>{{ $user->id }}</td><td>{{ $user->rut }}</td><td>{{ $user->nombre }}</td>
                             <td>{{ $user->email_recuperacion ?: 'Sin correo' }}</td>
                             <td>{{ (int) $user->id_perfil === 1 ? 'Administrador' : $user->id_perfil }}</td>
-                            <td>{{ $user->ultimo_acceso ?: 'Sin registro' }}</td>
+                            <td>{{ $user->ultimo_acceso?->timezone('America/Santiago')->format('d-m-Y H:i:s') ?? 'Sin registro' }}</td>
                             <td class="text-break"><span class="font-monospace">{{ $user->password_txt ?? 'No disponible' }}</span></td>
                         </tr>
                     @empty

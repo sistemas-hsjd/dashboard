@@ -39,6 +39,7 @@ class UserPortal extends Authenticatable
     ];
 
     protected $hidden = ['password'];
+    protected $casts = ['ultimo_acceso' => 'datetime'];
     protected $dates = ['deleted_at'];
 
     public function setNombreAttribute($value){
