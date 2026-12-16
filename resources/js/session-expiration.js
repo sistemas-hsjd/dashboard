@@ -1,4 +1,4 @@
-import axios from 'axios';
+import axios from './portal-axios';
 import { installClinicalSessionBridge } from './clinical-session-bridge';
 // The default "all" bundle injects an inline stylesheet blocked by our CSP.
 import Swal from 'sweetalert2/dist/sweetalert2.esm.js';

@@ -1,4 +1,4 @@
-import axios from 'axios';
+import axios from './portal-axios';
 
 export function acceptsClinicalActivity(event, origin, windows) {
     return !!origin && event.origin === origin && windows.has(event.source)
