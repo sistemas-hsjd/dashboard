@@ -23,6 +23,7 @@ Route::get('/session/csrf-token', function (\Illuminate\Http\Request $request) {
 
 Route::middleware(['guest'])->group(function () {
     Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
+    Route::get('/iniciar-sesion', fn () => redirect()->route('login'));
     Route::post('/iniciar-sesion', [AuthController::class, 'login'])->name('iniciarSesion');
     Route::get('/mail', [MailController::class, 'index']);
     Route::get('/get-jefatura', [DashboardController::class, 'getJefatura']);
