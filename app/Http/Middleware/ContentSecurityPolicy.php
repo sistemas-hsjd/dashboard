@@ -33,6 +33,8 @@ class ContentSecurityPolicy
             $directives['img-src'] = ["'self'"];
             $directives['font-src'] = ["'self'"];
             $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(self)');
+            $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
+            $response->headers->set('X-XSS-Protection', '0');
         }
 
         $cluster = config('broadcasting.connections.pusher.options.cluster');
