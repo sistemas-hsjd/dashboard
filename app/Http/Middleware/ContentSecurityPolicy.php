@@ -32,6 +32,7 @@ class ContentSecurityPolicy
         if ($request->routeIs('login')) {
             $directives['img-src'] = ["'self'"];
             $directives['font-src'] = ["'self'"];
+            $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(self)');
         }
 
         $cluster = config('broadcasting.connections.pusher.options.cluster');
