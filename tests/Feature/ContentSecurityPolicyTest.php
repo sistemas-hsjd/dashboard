@@ -32,12 +32,18 @@ class ContentSecurityPolicyTest extends TestCase
             $this->assertStringContainsString("form-action 'self'", $policy);
             $this->assertStringContainsString("frame-ancestors 'self'", $policy);
             $this->assertStringContainsString('https://fonts.googleapis.com', $policy);
-            $this->assertStringContainsString('https://fonts.gstatic.com', $policy);
             $this->assertStringNotContainsString('ws://', $policy);
             $this->assertStringNotContainsString("'unsafe-eval'", $policy);
             $this->assertStringNotContainsString("'unsafe-inline'", $policy);
             $this->assertMatchesRegularExpression("/script-src 'self' 'nonce-[A-Za-z0-9+\\/=]+'/", $policy);
-            $this->assertStringContainsString("img-src 'self' data: blob:;", $policy);
+            if ($path === '/login') {
+                $this->assertStringNotContainsString('data:', $policy);
+                $this->assertStringContainsString("img-src 'self';", $policy);
+                $this->assertStringContainsString("font-src 'self';", $policy);
+            } else {
+                $this->assertStringContainsString("img-src 'self' data: blob:;", $policy);
+                $this->assertStringContainsString('https://fonts.gstatic.com', $policy);
+            }
         }
     }
 }

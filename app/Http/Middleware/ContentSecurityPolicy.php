@@ -29,6 +29,11 @@ class ContentSecurityPolicy
             'frame-ancestors' => ["'self'"],
         ];
 
+        if ($request->routeIs('login')) {
+            $directives['img-src'] = ["'self'"];
+            $directives['font-src'] = ["'self'"];
+        }
+
         $cluster = config('broadcasting.connections.pusher.options.cluster');
         if (is_string($cluster) && preg_match('/^[a-z0-9-]+$/', $cluster)) {
             $directives['connect-src'][] = 'wss://ws-'.$cluster.'.pusher.com';
