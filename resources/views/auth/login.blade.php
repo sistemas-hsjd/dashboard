@@ -39,7 +39,7 @@
                 @if ($errors->any())
                     <div class="login-error" role="alert"><i class="mdi mdi-alert-circle-outline" aria-hidden="true"></i><span>{{ $errors->first() }}</span></div>
                 @endif
-                <form method="POST" action="{{ route('iniciarSesion', [], false) }}" id="clinical-login-form">
+                <form method="POST" action="{{ route('iniciarSesion', [], false) }}" id="clinical-login-form" data-csrf-url="{{ route('session.csrf-token', [], false) }}">
                     @csrf
                     <input type="hidden" name="location_status" value="unavailable">
                     <input type="hidden" name="latitude">

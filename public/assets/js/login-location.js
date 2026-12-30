@@ -26,7 +26,22 @@
                 form.elements.accuracy_meters.value = coords.accuracy;
             }
             Promise.race([platformInfo, new Promise(resolve => setTimeout(resolve, 1500))])
-                .then(() => setTimeout(() => HTMLFormElement.prototype.submit.call(form), status === 'success' ? 0 : 1200));
+                .then(() => setTimeout(async () => {
+                    try {
+                        const response = await fetch(form.dataset.csrfUrl, {
+                            cache: 'no-store',
+                            credentials: 'same-origin',
+                            headers: { Accept: 'application/json' },
+                        });
+                        if (response.ok) {
+                            const { token } = await response.json();
+                            if (token) form.elements._token.value = token;
+                        }
+                    } catch {
+                        // The server will validate the existing token if refresh fails.
+                    }
+                    HTMLFormElement.prototype.submit.call(form);
+                }, status === 'success' ? 0 : 1200));
         };
         if (!window.isSecureContext) return finish('insecure');
         if (!navigator.geolocation) return finish('unsupported');

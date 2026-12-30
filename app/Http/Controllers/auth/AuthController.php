@@ -26,7 +26,7 @@ class AuthController extends Controller
 {
     
     public function showLoginForm(){
-        return view('auth.login');
+        return response()->view('auth.login')->header('Cache-Control', 'no-store, private');
         // No hay un usuario autenticado
     }
     public function login(Request $request)
@@ -131,6 +131,7 @@ class AuthController extends Controller
     public function logout(Request $request){
         Auth::logout();
         $request->session()->invalidate();
+        $request->session()->regenerateToken();
         return new RedirectResponse('/');
     }
 
